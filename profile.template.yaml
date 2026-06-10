@@ -1,0 +1,74 @@
+# =============================================================================
+# OM System Skeleton — PROFILE TEMPLATE  (the swappable instance)
+# -----------------------------------------------------------------------------
+# Copy this file to `profile.yaml` and fill every <ANGLE_BRACKET> placeholder.
+# The engine references these values by token (e.g. profile.paths.vault_root)
+# and NEVER inlines them. One profile drives both the methodology and the
+# dashboard. Anything you don't need, delete — but read the comment first.
+# =============================================================================
+profile:
+
+  identity:
+    user: <YOUR_NAME>
+    email: <YOUR_EMAIL>
+    location: "<CITY, REGION>"            # MUST-ASK the user — gates weather/regional feeds
+    timezone: <IANA_TZ>                   # MUST-ASK — e.g. America/New_York — drives schedules + timestamps
+    locale_date_format: MM-DD-YY          # the date format stamped in filenames + frontmatter
+    working_style:                        # how the agent should behave with you (free list)
+      - <e.g. honest-pushback>
+      - <e.g. flag-uncertainty>
+      - <e.g. save-long-content-to-file>
+
+  cohort:                                 # delete this whole block for a SINGLE-machine vault
+    naming_theme: "<THEME>"               # e.g. navigators' stars — names new agents pick from
+    scheduler_host: <AGENT_NAME>          # which agent owns the scheduled tasks (machine-local)
+    agents:
+      - {name: <AGENT>, pronouns: <p/p>, os: <OS>, hostname: <HOST>,
+         role: "<role>", schedulers: <true|false>, mount: <mount-type>}
+      # add one row per machine; this list renders inboxes, reference namespaces,
+      # handoff rosters, and onboarding — add an agent, re-render, no engine edits.
+
+  paths:
+    vault_root: "<ABSOLUTE_PATH_TO_THIS_VAULT>"   # the ONE place abs paths live. Windows: use forward
+                                                  # slashes or ESCAPED backslashes — "C:/Vault" or "C:\\Vault"
+                                                  # (a single \ is a YAML escape char and will corrupt the path).
+    scheduled_tasks_dir: "<ABSOLUTE_PATH_TO_SCHEDULER_DIR>"   # OMIT until a scheduler host exists (any role)
+    username: <OS_USERNAME>                # safe to DERIVE from the environment/session if not given
+    # NOTE: cross-VAULT references are always logical/root-relative (e.g. "CodeVault:Best Practices/..."),
+    # never absolute — abs paths differ per machine. See engine/CROSS-MACHINE-AND-REPORTING.md.
+
+  domains: []                             # EMERGENT — leave empty; it grows as the vault
+                                          # spins off subject areas (cooking, finance, a game...).
+
+  reporting:                              # cross-vault status/brief topology (engine/...REPORTING §5b)
+    role: standalone                      # standalone (default) | home-station | satellite
+                                          # home-station needs NO cohort — a solo vault can be a home.
+    ingest_lane: "_Status"                # (home only) folder it digests fleet statuses from.
+                                          # use _Status, NOT _Inbox root (that lane is auto-run).
+    status_source: reports                # how THIS vault fills its self-status: reports | note | project-state
+    # (satellite only) push_to: "<HOME_VAULT>:_Status"   # root-relative, never abs
+
+  brief:                                  # the PRESENTER — digests statuses + these topics.
+                                          # OUTPUT → root-level _Daily Brief_/<YYYY>/<MM Month>/ (NOT Generated/)
+    enabled: <true|false>                 # not every vault wants a daily brief
+    sections: [<topic>, <topic>]          # e.g. weather, world, gaming, tech — domain-configured
+    locale_feeds:                         # delete any you don't use
+      weather: {zip: "<ZIP>", nws_point: "<LAT,LON>"}   # DERIVE from identity.location; verify the
+                                                        # nws_point against api.weather.gov before the first brief
+      sports_teams: [<team>, <team>]
+      regional: ["<local outlets>"]
+
+  security:                               # delete the whole block to skip the security subsystem
+    stack_watchlist: [<tech>, <tech>]     # what this vault's owner actually runs
+    scan_queries: ["<query>", "<query>"] # the daily threat-scan searches
+
+  conventions:
+    naming_pattern: "<Title>--<MM-DD-YY[-HHMM]>[--<Author>]"
+    type_vocabulary_core: [report, briefing, draft, reference, how-to, note,
+                           project-profile, memory, index, identity-record]
+    # ^ curated CORE types are engine; add domain-specific types as the vault matures.
+
+  environment:                            # drives the per-machine read/write-safety rules
+    default_read_truth: harness-Read      # the deterministic fresh-read primitive
+    cloud_synced_machines: []             # MUST DECIDE (don't leave blank by default): every machine
+                                          # whose vault is on cloud sync — write-loss risk (see SAFETY).

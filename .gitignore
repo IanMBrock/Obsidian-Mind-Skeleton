@@ -1,0 +1,14 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Obsidian (if a vault is opened from a copy of this package)
+.obsidian/
+.trash/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
