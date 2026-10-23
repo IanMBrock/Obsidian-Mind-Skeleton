@@ -19,17 +19,26 @@ Delete `profile.security` to skip it. When enabled:
 
 ## Part B — File read/write safety (MANDATORY, all vaults)
 
-This system runs on synced/sandboxed file mounts where a shell read can serve a **stale or clipped view** of a file that is actually whole on disk. Getting this wrong is the one path to real data loss, so it's a hard rule, not a tip.
+Agents read and write vault files through one of **three environments**, and the fresh-read primitive differs in each. Getting this wrong is the one path to real data loss, so it's a hard rule, not a tip. The orientation ritual (pre-flight) settles the environment **once at boot** and reports it as a `File safety:` line.
 
-### The two failure modes
-1. **Read-staleness (common, harmless until acted on).** A `bash`/shell read returns an old or truncated view because it reads through a cache (e.g. an rclone vfs cache with a ~1h TTL). The file on disk is fine.
-2. **Write-loss (rare, real).** A write doesn't durably land (cloud-sync race, non-atomic write). This is the dangerous one, and it's worst on `profile.environment.cloud_synced_machines`.
+### A — Cloud session + device bridge (the common case for hosted agents)
+The harness `Read` / `Edit` / `Write` tools reach only a cloud container; **no vault is mounted there.** The vault is reachable only through a **device shell** and bridge tools on the owner's machine, and staleness is **write-path-dependent**:
+- a file **written through the device shell** (a heredoc, a short script, in-place edits) **reads back fresh** — do vault edits there;
+- a file **pushed through the commit path** reads **~one commit stale**, and no read bypasses it (every read path, and even `stat`/mtime, agrees on the stale bytes) — confirm only with a throwaway **flush-commit, then read**;
+- **never write a device-read view back** over the file.
+`profile.environment.default_read_truth: device-shell`.
 
-### The rules
-- **The harness `Read`/`Edit`/`Write` tools are the deterministic fresh-read primitive** — they bypass the cache `bash` reads through. `profile.environment.default_read_truth: harness-Read`.
-- **For anything load-bearing or pre-destructive, read through the harness, not `bash`.** Use `bash` for bulk/non-critical scans; harness-verify any real suspect before acting on it.
-- **Never write back a view you got from a single `bash` read** (restore/overwrite/dedupe off stale content). Writing back a stale view is what turns the harmless ghost into actual corruption.
-- **Durable writes** for anything critical: write-temp → fsync → atomic replace → fsync the directory. On cloud-synced machines, confirm the write is readable back through the harness before trusting it.
+### B — Mounted sandbox (the v1.5 rule)
+The harness can open vault paths directly, but shell reads go through a cache that can serve a **stale or clipped view** of a file that is whole on disk. Here the harness `Read` is the deterministic fresh-read primitive; use `bash` for bulk scans and harness-verify any real suspect before acting on it. `default_read_truth: harness-Read`.
+
+### C — Native shell (local CLI agents)
+No bridge, no cache layer: the shell is the truth. `default_read_truth: native`.
+
+### Rules that hold in every environment
+- **Never write back a view obtained from a single suspect read** (restore / overwrite / dedupe off stale content). Writing back a stale view is what turns a harmless ghost into corruption.
+- **Never rewrite a memory file in full.** Whole-file rewrites truncate mid-generation on long files; use append mode or exact-string replace, verify after each change, and `tail` the file to confirm it ends with a complete sentence.
+- **Durable writes** for anything critical: write-temp → fsync → atomic replace → fsync the directory. On cloud-synced machines (`profile.environment.cloud_synced_machines`), confirm the write reads back before trusting it.
+- The two historical failure modes still apply underneath: **read-staleness** (common, harmless until acted on) and **write-loss** (rare, real, worst on cloud-synced machines). Only the second loses data; conflating them sends the fix the wrong way.
 
 ### One-line version for a cold agent
-> Trust the harness for reads that matter; treat `bash` reads as possibly-stale; never overwrite a file based on a single `bash` read.
+> Settle which environment you're in at boot. Cloud + bridge: edit through the device shell, flush-commit before trusting a pushed file, never write a device-read view back. Mounted sandbox: trust the harness for reads that matter. Native shell: the shell is the truth. Everywhere: never overwrite a file from a single suspect read, and never rewrite a memory file in full.

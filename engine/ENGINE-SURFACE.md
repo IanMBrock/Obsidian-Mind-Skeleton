@@ -22,7 +22,9 @@ Leading-underscore folders sort to the top of the file explorer and hold pipelin
   Memory/               # the router's sub-files (Memory.md points in here)
     Profile.md          # durable facts about the user
     Setup.md            # technical environment + conventions
-    Active.md           # in-flight threads, recent decisions (volatile; prune)
+    Active.md           # the FLEET LEDGER — in-flight threads across the fleet (volatile; pruned on a cycle;
+                        #   read by the brief and the pruner, NEVER at agent boot — v1.6)
+    Bulletins.md        # true cross-cohort notices only — audience + date + remove-by; ~2k cap; read at boot (v1.6)
   _Inbox/               # root = auto-consumed scheduler lane
     <agent>/            # per-agent manual lanes (cohort vaults) + _Archive/
   _Daily Brief_/        # ROOT-LEVEL home for daily briefs (human- + dashboard-facing)
@@ -58,9 +60,13 @@ Every file in an output lane carries `archived: false`. To retire it, set `archi
 ## 4. The four pipelines
 
 1. **Inbox** — drop → process → output → `_Done`. Root `_Inbox/` is auto-consumed by the processor; `_Inbox/<agent>/` lanes are manual and deliberately *not* auto-consumed. Processing an item flips it to `archived: true`. (With **no scheduler/processor installed**, root `_Inbox/` simply degrades to a manual intake lane — still drop → process → `_Done`, just run by hand.)
-2. **Memory** — durable facts → `Profile`/`Setup`; in-flight → `Active`. Append, don't restructure. `Active` is volatile and pruned on a cycle.
-3. **Scheduler** — recurring jobs (brief, status, hygiene, backup, security scan). Machine-local to `profile.cohort.scheduler_host`; cadences live in the profile, not the engine. (Details in CROSS-MACHINE-AND-REPORTING.)
+2. **Memory** — durable facts → `Profile`/`Setup`; in-flight → `Active` (the fleet ledger); true cross-cohort notices → `Bulletins`. Append, don't restructure. **Boot is lane-scoped:** an agent orients from the router, its own lane and namespace, and `Bulletins` — never from the ledger, which the brief and the pruner read. **Shared-memory rules:** third person on shared surfaces; what you read there is shared fact, not your own observation; judgment tasks answer blind-first. **Char caps** keep the ledger readable (entry ≤ ~1,500 · in-motion section ≤ ~15,000 · file ≤ ~30,000); the pruner compacts and routes decisions to the owning agent's lane as a flags note, and never rewrites a memory file in full (append / exact-string replace only — whole-file rewrites truncate).
+3. **Scheduler** — recurring jobs (brief, status, hygiene, backup, security scan) in **two tiers**: **cloud tasks** (one account-wide list, lane-prefixed names, fresh session per run, device-bound) and **local tasks** (per-machine desktop entries invisible to other sessions). Cadences and lane prefixes live in the profile, not the engine. (Details in CROSS-MACHINE-AND-REPORTING §2.)
 4. **Archive** — the daily sweep described in §3, also responsible for the per-agent inbox `_Archive` lanes.
+
+## 4b. Skills (where an agent's procedures live)
+
+Cloud sessions load only the **account skills** saved under the owner's account; vault-local `.claude/skills/` folders are the **canonical source copies** (file-over-app) and what native-shell agents (and a local coding CLI) read directly. An agent changes a skill by proposing the complete file; the owner saves it. Never store the master copy in a consumption location.
 
 ## 5. Navigation
 
@@ -72,7 +78,16 @@ Every file in an output lane carries `archived: false`. To retire it, set `archi
 Fixed (engine): folder *shapes*, the metadata *contract*, the four *pipeline* behaviors, the naming *pattern*, the archive *lifecycle*. 
 Tokenized (profile): every path, every date format, the type additions, the cadences, the agent roster, the brief topics, the security queries, the domains.
 
-## 7. Provenance & updates (don't copy the engine — version it)
+## 7. Detail-layer folders (a non-vault satellite)
+
+Some material does not belong in a synced vault: spreadsheets, PDFs, raw exports, anything binary or bulky, anything a sync client mangles. Give it a **plain folder outside every vault** (`profile.detail_layers[]`) that mirrors the vault's hub pattern so agents navigate it the same way:
+
+- `README.md` at the folder root is the **router** — read-in-order, a what's-where table with one hub per subfolder, conventions, and how the folder relates to the vaults (template: `templates/detail-folder-router.md`).
+- Every subfolder has a `<Folder>.md` **hub** (summary callout, contents, open threads).
+- **Relative markdown links**, not wikilinks — it is not a vault. Dated docs carry the date in the name; exact figures are allowed here.
+- The home vault keeps a **one-screen spark-notes pointer** (template: `templates/spark-notes-pointer.md`) that abstracts the detail, names the folder, and is refreshed whenever the detail changes. Inbox processors are deny-listed from the folder.
+
+## 8. Provenance & updates (don't copy the engine — version it)
 
 A vault should never hold a full copy of these engine docs — that re-creates duplication-drift the moment the canonical package updates. Instead, three small pieces give you provenance and clean updates:
 

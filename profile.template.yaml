@@ -21,10 +21,14 @@ profile:
 
   cohort:                                 # delete this whole block for a SINGLE-machine vault
     naming_theme: "<THEME>"               # e.g. navigators' stars — names new agents pick from
-    scheduler_host: <AGENT_NAME>          # which agent owns the scheduled tasks (machine-local)
+    lane_prefixes:                        # cloud tasks live in ONE account-wide list; the prefix names the lane
+      - {lane: <VAULT_SHORT>, owner: <AGENT_NAME>}   # e.g. {lane: HOME, owner: <agent>} → tasks named "HOME - <task>"
     agents:
-      - {name: <AGENT>, pronouns: <p/p>, os: <OS>, hostname: <HOST>,
-         role: "<role>", schedulers: <true|false>, mount: <mount-type>}
+      - {name: <AGENT>, pronouns: <p/p>, surface: <claude-cloud|native-shell|local-cli>,
+         os: <OS>, hostname: <HOST>, role: "<role>", lanes_owned: [<VAULT_SHORT>],
+         boot_guardrails: ["<file read unconditionally at boot, e.g. <SatelliteVault>:Memory.md §safety>"],
+         refresher: "<vault whose entry protocol loads when a task touches it — deferred = reported>",
+         environment: <cloud-bridge|mounted-sandbox|native>}   # drives the file-safety mode (SAFETY Part B)
       # add one row per machine; this list renders inboxes, reference namespaces,
       # handoff rosters, and onboarding — add an agent, re-render, no engine edits.
 
@@ -32,13 +36,18 @@ profile:
     vault_root: "<ABSOLUTE_PATH_TO_THIS_VAULT>"   # the ONE place abs paths live. Windows: use forward
                                                   # slashes or ESCAPED backslashes — "C:/Vault" or "C:\\Vault"
                                                   # (a single \ is a YAML escape char and will corrupt the path).
-    scheduled_tasks_dir: "<ABSOLUTE_PATH_TO_SCHEDULER_DIR>"   # OMIT until a scheduler host exists (any role)
+    scheduled_tasks_dir: "<ABSOLUTE_PATH_TO_SCHEDULER_DIR>"   # LOCAL-tier tasks only; omit when every task is a cloud task
     username: <OS_USERNAME>                # safe to DERIVE from the environment/session if not given
     # NOTE: cross-VAULT references are always logical/root-relative (e.g. "CodeVault:Best Practices/..."),
     # never absolute — abs paths differ per machine. See engine/CROSS-MACHINE-AND-REPORTING.md.
 
   domains: []                             # EMERGENT — leave empty; it grows as the vault
                                           # spins off subject areas (cooking, finance, a game...).
+
+  detail_layers: []                       # plain folders OUTSIDE any vault for bulky/binary material
+    # - {name: <Folder>, path: "<ABSOLUTE_PATH>", pointer: "Areas/<Area>/<Pointer>.md"}
+    # each has a README.md router + per-subfolder hubs (ENGINE-SURFACE §7); the pointer is the
+    # one-screen spark-notes note in THIS vault; inbox processors are deny-listed from the folder.
 
   reporting:                              # cross-vault status/brief topology (engine/...REPORTING §5b)
     role: standalone                      # standalone (default) | home-station | satellite
@@ -68,7 +77,12 @@ profile:
                            project-profile, memory, index, identity-record]
     # ^ curated CORE types are engine; add domain-specific types as the vault matures.
 
+  memory:                                 # v1.6 memory isolation (ENGINE-SURFACE §4 pipeline 2)
+    bulletins_cap_chars: 2000             # Memory/Bulletins.md hard cap; expired items are removed
+    ledger_caps_chars: {entry: 1500, in_motion: 15000, file: 30000}   # Active.md trip-wires the pruner enforces
+    flags_lane: <AGENT_NAME>              # the agent whose _Inbox/ lane receives the pruner's flags notes
+
   environment:                            # drives the per-machine read/write-safety rules
-    default_read_truth: harness-Read      # the deterministic fresh-read primitive
+    default_read_truth: device-shell      # device-shell (cloud + bridge) | harness-Read (mounted sandbox) | native
     cloud_synced_machines: []             # MUST DECIDE (don't leave blank by default): every machine
                                           # whose vault is on cloud sync — write-loss risk (see SAFETY).

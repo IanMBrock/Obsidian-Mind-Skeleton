@@ -15,7 +15,7 @@ Goal: turn an empty Obsidian vault into a working instance of this system. This 
 - This `OM System Skeleton/` package, readable.
 - Decide the vault's **primary domain** in one phrase (e.g. "solo game-dev workspace," "household knowledge base," "work/ops vault"). The domain shapes the profile.
 - Decide the vault's **reporting role**: `standalone` (most vaults), `home-station` (the one vault that aggregates a fleet and you read each morning), or `satellite` (reports up to a home-station). If in doubt, `standalone`. A **home-station needs no cohort** — a solo vault can be a home-station that aggregates only its own status today and gains fleet statuses later.
-- **Ask the user three things up front** — a fresh instantiation has no other source for them: (1) **location** and (2) **timezone** (these gate the weather/regional feeds), and (3) **whether this vault's folder is on cloud sync** (it sets the file-safety posture — don't leave `cloud_synced_machines` blank by guess).
+- **Ask the user four things up front** — a fresh instantiation has no other source for them: (1) **location** and (2) **timezone** (these gate the weather/regional feeds), (3) **whether this vault's folder is on cloud sync** (it sets the file-safety posture — don't leave `cloud_synced_machines` blank by guess), and (4) **which environment the agents run in** — cloud session + device bridge, mounted sandbox, or native shell (it picks the file-safety mode; SECURITY-AND-SAFETY Part B).
 
 ## Step 1 — Fill the profile
 
@@ -37,7 +37,7 @@ From `engine/ENGINE-SURFACE.md`, create the folder tree. The leading-underscore 
 ```
 <vault_root>/
   Memory.md          ← always-read ROUTER at vault ROOT (cold-start beacon) — read first
-  Memory/            ← the router's sub-files: Profile/Setup/Active
+  Memory/            ← the router's sub-files: Profile/Setup/Active (fleet ledger)/Bulletins (boot notices)
   _Inbox/            ← scheduler input lane (root) + one subfolder per agent (cohort vaults)
   _Daily Brief_/     ← root-level daily briefs, <YYYY>/<MM Month>/ (human + dashboard facing)
   _Outputs/          ← + _Done/ archive
@@ -47,7 +47,7 @@ From `engine/ENGINE-SURFACE.md`, create the folder tree. The leading-underscore 
   _Status/           ← (home/satellite) status notes
 ```
 
-Create `Memory.md` **at the vault root** as the always-read router first (copy the structure described in ENGINE-SURFACE; drop in your `profile` snapshot) — root placement is what makes it the cold-start beacon. Then create its sub-files inside the `Memory/` folder: `Profile.md`, `Setup.md`, `Active.md`.
+Create `Memory.md` **at the vault root** as the always-read router first (copy the structure described in ENGINE-SURFACE; drop in your `profile` snapshot) — root placement is what makes it the cold-start beacon. Then create its sub-files inside the `Memory/` folder: `Profile.md`, `Setup.md`, `Active.md` (the fleet ledger — never a boot read), and `Bulletins.md` (from `templates/bulletins.md`).
 
 Then explicitly create these (each has a template; they're permanent notes, exempt from the dated naming pattern):
 - `Home.md` — the vault MOC / landing, at the vault root (from `templates/home-moc.md`).
@@ -68,8 +68,8 @@ Adopt, vault-wide, from ENGINE-SURFACE:
 Following ENGINE-SURFACE + CROSS-MACHINE-AND-REPORTING:
 
 - **Inbox pipeline:** root `_Inbox/` is auto-consumed; `_Inbox/<agent>/` lanes are manual. Processing an item flips `archived: true`.
-- **Memory pipeline:** durable → Profile/Setup; in-flight → Active. Append, don't restructure.
-- **Scheduler pipeline:** (if you have schedulers) install them on the `scheduler_host` machine only; other agents request changes via the host's inbox lane. Space jobs by more than the longest job's runtime.
+- **Memory pipeline:** durable → Profile/Setup; in-flight → Active (the fleet ledger); cross-cohort notices → Bulletins. Append, don't restructure; never rewrite a memory file in full. Boot is lane-scoped — the ledger is read by the brief and the pruner, not at orientation.
+- **Scheduler pipeline:** (if you have schedulers) name cloud tasks with the lane prefix, record both tiers (cloud + local) in `Setup` from the live list, and let the lane owner edit its lane's tasks; others request via the owner's inbox lane. Space jobs by more than the longest job's runtime.
 - **Archive pipeline:** a daily sweep moves `archived: true` files to the matching `_Archive`/`_Done` folder.
 
 ## Step 5 — Reporting topology (only if home-station or satellite)

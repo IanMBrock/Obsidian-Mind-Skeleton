@@ -2,7 +2,7 @@
 title: OM System Skeleton — README
 type: reference
 created: 06-09-26
-status: Phase 3 build
+status: v1.6
 tags: [om-system-export, skeleton, engine, reference]
 ---
 
@@ -31,7 +31,7 @@ OM System Skeleton/
   engine/
     ENGINE-SURFACE.md           ← folder tree + metadata contract + the four pipelines + naming
     CROSS-MACHINE-AND-REPORTING.md  ← inbox routing, host-request, handoffs, cross-vault refs, status/brief topology (§5b)
-    SECURITY-AND-SAFETY.md      ← security subsystem + the two-mode file read/write safety rule
+    SECURITY-AND-SAFETY.md      ← security subsystem + the three-environment file read/write safety rule
     COHORT-ONBOARDING.md        ← the parameterized onboarding ritual (self-bootstrap competency test + friction log)
   templates/
     project-hub.md              ← a project's landing note
@@ -41,6 +41,9 @@ OM System Skeleton/
     status-note.md              ← a vault's self-report (the scraper output the brief digests)
     home-moc.md                 ← the home map-of-content / dashboard landing
     build-record.md             ← provenance: which version built this vault + latent capabilities
+    bulletins.md                ← Memory/Bulletins.md — the cross-cohort notice board read at boot (v1.6)
+    spark-notes-pointer.md      ← the one-screen note a vault keeps for a detail-layer folder outside it (v1.6)
+    detail-folder-router.md     ← README router for a detail-layer folder (v1.6)
   modules/
     engineering-t2/
       README.md                 ← the T2 heavy-methodology module, imported BY REFERENCE (never copied)

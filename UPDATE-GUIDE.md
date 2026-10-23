@@ -12,7 +12,7 @@ How to bring an **already-instantiated** vault current with a newer version of t
 ## Step 1 — Determine the vault's current version
 
 - **If a `Build Record.md` exists** (vault root): read its **built-from / last-updated version**. Done.
-- **If there's no Build Record** (a pre-versioning vault): **infer** the version from the vault's state. Each changelog entry changed a distinct, observable artifact, so the layout pins the version — e.g. a router at `Memory/Memory.md` is pre-v1.3, a brief under `Generated/Briefings/` is pre-v1.2, an `_Inbox`-based reporting ingest lane is pre-v1.1. Take the **oldest** tell as the floor. When inference is clean (several tells agree), proceed; when it's ambiguous (e.g. a version that only changed prose), ask the user.
+- **If there's no Build Record** (a pre-versioning vault): **infer** the version from the vault's state. Each changelog entry changed a distinct, observable artifact, so the layout pins the version — e.g. no `Memory/Bulletins.md` is pre-v1.6, a router at `Memory/Memory.md` is pre-v1.3, a brief under `Generated/Briefings/` is pre-v1.2, an `_Inbox`-based reporting ingest lane is pre-v1.1. Take the **oldest** tell as the floor. When inference is clean (several tells agree), proceed; when it's ambiguous (e.g. a version that only changed prose), ask the user.
 
 ## Step 2 — Read the deltas
 
